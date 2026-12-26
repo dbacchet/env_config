@@ -2,3 +2,10 @@
 .DS_Store
 .viminfo
 
+# Editor-generated local state (keep lazy-lock.json tracked).
+.config/nvim/.netrwhist
+.config/nvim/*.swp
+.config/nvim/*.swo
+*.backup.*
+.vim/pack/
+.vim/bundle/
