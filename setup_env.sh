@@ -3,6 +3,7 @@
 # Editor-only setup: ./bootstrap-vim.sh [vim|neovim|both]
 # Tmux-only setup: ./bootstrap-tmux.sh
 # Full setup: ./setup_env.sh [vim|neovim|both]
+# Zsh-only setup: ./bootstrap-zsh.sh
 # Other dotfiles retain the original copy-based deployment, now opt-in.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -16,7 +17,10 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 if ask 'Also configure tmux?'; then
     "$ROOT/bootstrap-tmux.sh"
 fi
-ask 'Also configure shell, Git, Alacritty and Ranger?' || exit 0
+if ask 'Also configure Zsh and shell plugins?'; then
+    "$ROOT/bootstrap-zsh.sh"
+fi
+ask 'Also configure Git, Alacritty and Ranger?' || exit 0
 
 # Copy only explicitly managed files/directories. Never merge the entire
 # .config tree, and never replace a differing destination without backup.
@@ -48,21 +52,3 @@ copy_config() {
 copy_config "$ROOT/.gitconfig" "$HOME/.gitconfig"
 copy_config "$ROOT/.alacritty.yml" "$HOME/.alacritty.yml"
 copy_config "$ROOT/.config/ranger" "${XDG_CONFIG_HOME:-$HOME/.config}/ranger"
-# Never delete an existing Oh My Zsh installation or its custom plugins.
-if [[ ! -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]; then
-    if [[ -e "$HOME/.oh-my-zsh" || -L "$HOME/.oh-my-zsh" ]]; then
-        echo 'Existing incomplete Oh My Zsh directory; leaving it untouched.' >&2
-    elif ask 'Install Oh My Zsh?'; then
-        if ! command -v git >/dev/null 2>&1; then
-            echo 'Git missing; install it first to set up Oh My Zsh.' >&2
-        else
-            git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh" || echo 'Oh My Zsh installation failed.' >&2
-        fi
-    fi
-fi
-if [[ -f "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]; then
-    copy_config "$ROOT/zsh/themes/dbacchet.zsh-theme" "$HOME/.oh-my-zsh/themes/dbacchet.zsh-theme"
-    copy_config "$ROOT/.zshrc" "$HOME/.zshrc"
-else
-    echo 'Skipping .zshrc (it requires Oh My Zsh).'
-fi
