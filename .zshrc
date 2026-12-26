@@ -27,6 +27,7 @@ source $ZSH/oh-my-zsh.sh
 # User configuration
 
 export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+eval "$(/opt/homebrew/bin/brew shellenv)"
 
 export EDITOR='vim'
 
@@ -44,6 +45,7 @@ export EDITOR='vim'
 alias fuck='eval $(thefuck $(fc -ln -1)); history -r'
 if ! type "$nvim" > /dev/null; then
     alias vim=nvim
+    alias vimdiff="nvim -d"
 fi
 alias tmux='tmux -2'
 alias python=python3
